@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Without Payload</title>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #0b1221, #000);
+      color: #e0f7fa;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 40px 0;
+    }
+
+    .container {
+      width: 700px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px 50px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .back {
+      color: #00e5ff;
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    .back:hover {
+      color: #00bcd4;
+      transform: translateX(-4px);
+    }
+
+    h1 {
+      text-align: center;
+      color: #00e5ff;
+      font-size: 28px;
+      margin-bottom: 30px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+    }
+
+    form {
+      text-align: center;
+    }
+
+    button {
+      background: #00e5ff;
+      color: #000;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-bottom: 25px;
+    }
+
+    button:hover {
+      background: #00bcd4;
+      transform: scale(1.05);
+    }
+
+    .output {
+      background: rgba(0, 255, 255, 0.04);
+      border: 1px solid rgba(0, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 25px;
+      font-family: monospace;
+      text-align: left;
+      line-height: 1.6;
+      color: #b2ebf2;
+    }
+
+    .output .label {
+      color: #00e5ff;
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+
+    .output .value {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      padding: 8px 0;
+      font-size: 12px;
+      color: #888;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    /* Copy button styling */
+    .copy-btn {
+      margin-top: 10px;
+      background: #00e5ff;
+      color: #000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-right: 8px;
+    }
+
+    .copy-btn:hover {
+      background: #00bcd4;
+    }
+
+    /* -------------------- Toast Styles -------------------- */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      min-width: 250px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      animation: slideIn 0.5s ease, fadeOut 0.5s ease 3.5s forwards;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
+      opacity: 0.95;
+    }
+
+    .toast.success { background: linear-gradient(135deg, #00c853, #00e676); }
+    .toast.error   { background: linear-gradient(135deg, #d50000, #ff1744); }
+    .toast.info    { background: linear-gradient(135deg, #0066ff, #2196f3); }
+    .toast.warning { background: linear-gradient(135deg, #ff8f00, #ffb300); }
+
+    @keyframes slideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(120%); }
+    }
+
+    /* Toast icon */
+    .toast-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <div class="container">
+      <div class="top-bar">
+        <a href="/mode" class="back">← Back</a>
+      </div>
+
+      <h1>Sign Without Payload</h1>
+
+      <form method="POST">
+        <button type="submit">Generate Signature</button>
+
+        {% if signature %}
+        <div class="output">
+          <span class="label">Timestamp:</span>
+          <div class="value" id="timestamp">{{ timestamp }}</div>
+          <button type="button" class="copy-btn" onclick="copyTimestamp()">Copy Timestamp</button>
+
+          <span class="label">Signing String:</span>
+          <div class="value">{{ signing_string }}</div>
+
+          <span class="label">Signature (Base64):</span>
+          <div class="value" id="signature">{{ signature }}</div>
+          <button type="button" class="copy-btn" onclick="copySignature()">Copy Signature</button>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    &copy; Made by Mandeep. All rights reserved.
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    // -------------------- Toast Function --------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+
+      const icon = document.createElement("span");
+      icon.className = "toast-icon";
+
+      switch(type) {
+        case "success": icon.innerText = "✅"; break;
+        case "error": icon.innerText = "❌"; break;
+        case "warning": icon.innerText = "⚠️"; break;
+        default: icon.innerText = "ℹ️";
+      }
+
+      toast.appendChild(icon);
+      toast.appendChild(document.createTextNode(message));
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 4000);
+    }
+
+  
+    // -------------------- Copy Functions --------------------
+    function copySignature() {
+      const sig = document.getElementById('signature').innerText;
+      navigator.clipboard.writeText(sig).then(() => {
+        showToast("Signature copied!", "success");
+      }).catch(err => {
+        showToast("Failed to copy signature", "error");
+        console.error(err);
+      });
+    }
+
+    function copyTimestamp() {
+      const ts = document.getElementById('timestamp').innerText;
+      navigator.clipboard.writeText(ts).then(() => {
+        showToast("Timestamp copied!", "success");
+      }).catch(err => {
+        showToast("Failed to copy timestamp", "error");
+        console.error(err);
+      });
+    }
+  </script>
+  {% if signature %}
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    showToast("New signature generated, please check", "success");
+  });
+</script>
+{% endif %}
+</body>
+</html>

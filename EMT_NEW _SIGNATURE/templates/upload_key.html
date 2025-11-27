@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Private Key</title>
+  <style>
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1f, #000);
+      color: #e0f7fa;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(0,255,255,0.1);
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      width: 400px;
+    }
+
+    input[type="file"] {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      width: 100%;
+    }
+
+    button {
+      margin-top: 25px;
+      background: #00e5ff;
+      color: #000;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #00bcd4;
+      transform: scale(1.05);
+    }
+
+    .error {
+      color: #ff5252;
+      margin-top: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px 0;
+      color: #888;
+      font-size: 14px;
+    }
+
+    /* -------------------- Toast Styles -------------------- */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      min-width: 250px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      animation: slideIn 0.5s ease, fadeOut 0.5s ease 3.5s forwards;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
+      opacity: 0.95;
+    }
+
+    .toast.success { background: linear-gradient(135deg, #00c853, #00e676); }
+    .toast.error   { background: linear-gradient(135deg, #d50000, #ff1744); }
+    .toast.info    { background: linear-gradient(135deg, #0066ff, #2196f3); }
+    .toast.warning { background: linear-gradient(135deg, #ff8f00, #ffb300); }
+
+    @keyframes slideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(120%); }
+    }
+
+    /* Toast icon */
+    .toast-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+  </style>
+
+  <script>
+    // -------------------- Toast Function with Icons --------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+
+      const icon = document.createElement("span");
+      icon.className = "toast-icon";
+
+      // Set icon based on type
+      switch(type) {
+        case "success":
+          icon.innerText = "✅";
+          break;
+        case "error":
+          icon.innerText = "❌";
+          break;
+        case "warning":
+          icon.innerText = "⚠️";
+          break;
+        default:
+          icon.innerText = "ℹ️";
+      }
+
+      toast.appendChild(icon);
+      toast.appendChild(document.createTextNode(message));
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 4000);
+    }
+
+    // -------------------- File Validation --------------------
+    function validateFile() {
+      const fileInput = document.querySelector('input[type="file"]');
+      const file = fileInput.files[0];
+
+      if (!file) return true;
+
+      if (!file.name.toLowerCase().endsWith(".pem")) {
+        showToast("Only .pem files are allowed!", "error");
+        fileInput.value = "";
+        return false;
+      }
+
+      showToast("File looks good!", "success");
+      return true;
+    }
+  </script>
+
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <main>
+    <div class="card">
+      <h1>🔐 Upload Private Key (.pem)</h1>
+
+      <form method="POST" enctype="multipart/form-data" onsubmit="return validateFile()">
+        <input type="file" name="private_key" accept=".pem" required>
+        <button type="submit">Continue ➜</button>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+      </form>
+
+    </div>
+  </main>
+
+  <footer>&copy; Made by Mandeep. All rights reserved.</footer>
+
+</body>
+</html>
